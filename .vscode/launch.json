@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "UniversalDownloader",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/descargador.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}

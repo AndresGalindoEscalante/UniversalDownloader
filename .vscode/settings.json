@@ -1,0 +1,17 @@
+{
+    "files.exclude": {
+        "**/__pycache__": true,
+        "build": true,
+        "build.log": true,
+        "*.spec": true
+    },
+    "search.exclude": {
+        "dist": true
+    },
+    "[python]": {
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.rulers": [110]
+    },
+    "python.analysis.typeCheckingMode": "off"
+}
