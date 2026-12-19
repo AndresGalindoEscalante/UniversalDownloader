@@ -20,9 +20,13 @@ set "DENO="
 for /f "delims=" %%i in ('python -c "import deno; print(deno.find_deno_bin())"') do set "DENO=%%i"
 if not defined DENO goto error
 
+rem Product name and version shown in the .exe properties (taken from app\updates.py).
+python build_scripts\write_version_info.py version_info.txt || goto error
+
 python -m PyInstaller --noconfirm --clean --onefile --windowed --log-level WARN ^
   --name UniversalDownloader ^
   --icon res\icon.ico ^
+  --version-file version_info.txt ^
   --copy-metadata yt-dlp ^
   --add-data "res\icon.ico;res" ^
   --add-data "licenses;licenses" ^

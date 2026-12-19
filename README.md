@@ -14,8 +14,8 @@ Descarga `UniversalDownloader.exe` desde
 [la página de versiones](https://github.com/AndresGalindoEscalante/UniversalDownloader/releases) y ábrelo
 con doble clic. No hay que instalar nada más.
 
-La primera vez, Windows puede avisar de que no reconoce el programa, porque no está firmado. Para
-abrirlo, pulsa **Más información → Ejecutar de todas formas**.
+La primera vez, Windows puede avisar de que no reconoce el programa. Para abrirlo, pulsa
+**Más información → Ejecutar de todas formas**.
 
 ## Cómo se usa
 
@@ -50,6 +50,26 @@ Descarga solo videos que tengas derecho a guardar.
 
 El .exe incluye ffmpeg (LGPL, en una versión reducida a lo que usa el programa) y otros programas libres. Los detalles están en la carpeta
 [licencias](licenses/README.md).
+
+## Privacidad
+
+El programa solo se conecta a los sitios de los enlaces que pegas y a GitHub, para buscar versiones
+nuevas del programa y de yt-dlp. Esto último se puede desactivar en **Opciones**. No envía nada sobre
+ti ni sobre lo que descargas. Los detalles están en la
+[política de privacidad](CODE_SIGNING_POLICY.md#privacy-policy).
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org). Más detalles en la
+[Code signing policy](CODE_SIGNING_POLICY.md).
+
+El .exe se compila desde este código en GitHub Actions ([Build](.github/workflows/build.yml)).
+Para compilarlo en tu PC, ejecuta `build.bat`.
+
+## Licencia
+
+UniversalDownloader es software libre bajo la licencia [GPL v3 o posterior](LICENSE).
 
 ## Sobre el desarrollo
 
