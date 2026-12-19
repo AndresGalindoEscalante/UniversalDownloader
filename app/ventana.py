@@ -9,7 +9,7 @@ import webbrowser
 from tkinter import filedialog, messagebox, ttk
 
 from .actualizaciones import PAGINA, buscar_version_nueva
-from .errores import ErrorDescarga
+from .errores import DescargaCancelada, ErrorDescarga
 from .estilo import Estilo, activar_alta_resolucion, calcular_escala, escala_monitor, poner_icono
 from .formatos import FORMATOS, POR_DEFECTO, por_nombre
 
@@ -29,6 +29,7 @@ class Ventana(tk.Tk):
         self.formato = tk.StringVar(value=POR_DEFECTO.nombre)
         self.estado = tk.StringVar(value="Pega un enlace y pulsa Descargar.")
         self.ocupado = False
+        self.cancelar = threading.Event()  # set by the Cancel button
 
         self.estilo = Estilo(self)
         self.separaciones = []  # (widget, column, space above, space below) at scale 1
@@ -192,12 +193,19 @@ class Ventana(tk.Tk):
             messagebox.showwarning("Enlace no válido", "Pega un enlace que empiece por http:// o https://")
             return
         self.ocupado = True
-        self.boton.state(["disabled"])
+        self.cancelar.clear()
+        # While downloading, the same button cancels.
+        self.boton.configure(text="Cancelar", command=self.cancelar_descarga)
         self.barra["value"] = 0
         self.estado.set("Analizando enlace…")
         # The values are read here because tkinter can only be used from the main thread.
         datos = (url, self.carpeta.get(), por_nombre(self.formato.get()))
         threading.Thread(target=self.descargar, args=datos, daemon=True).start()
+
+    def cancelar_descarga(self):
+        self.cancelar.set()
+        self.boton.state(["disabled"])
+        self.estado.set("Cancelando…")
 
     def mostrar_version_nueva(self, version):
         self.texto_version.configure(text=f"Hay una versión nueva: {version}")
@@ -209,8 +217,10 @@ class Ventana(tk.Tk):
     # --- worker thread: only touches the window through after() ---
     def descargar(self, url, carpeta, formato):
         try:
-            titulo = self.descargador.descargar(url, carpeta, formato, self.al_progresar)
+            titulo = self.descargador.descargar(url, carpeta, formato, self.al_progresar, self.cancelar)
             self.after(0, self.terminar, True, f"Listo: {titulo}")
+        except DescargaCancelada:
+            self.after(0, self.terminar, None, "Descarga cancelada.")
         except ErrorDescarga as e:
             self.after(0, self.terminar, False, str(e))
 
@@ -227,15 +237,21 @@ class Ventana(tk.Tk):
 
     # --- back on the main thread ---
     def actualizar(self, pct, texto):
+        if self.cancelar.is_set():
+            return  # keep showing "Cancelando…" until it stops
         self.barra["value"] = pct
         self.estado.set(texto)
 
     def terminar(self, ok, texto):
+        """ok: True if it finished, False if it failed, None if the user cancelled it."""
         self.ocupado = False
+        self.boton.configure(text="Descargar", command=self.iniciar)
         self.boton.state(["!disabled"])
         self.estado.set(texto.split("\n\n")[0])  # the steps to follow go in the dialog
         if ok:
             self.url.set("")
+        elif ok is None:
+            self.barra["value"] = 0  # the link stays, in case they want to try again
         else:
             self.barra["value"] = 0
             messagebox.showerror("No se pudo descargar", texto)

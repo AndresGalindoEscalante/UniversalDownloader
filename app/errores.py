@@ -5,6 +5,10 @@ class ErrorDescarga(Exception):
     """The download failed. The error text can be shown as is."""
 
 
+class DescargaCancelada(ErrorDescarga):
+    """The user pressed Cancel. Not an error to show in a dialog."""
+
+
 class SesionNoDisponible(ErrorDescarga):
     """The site requires a login and Firefox has no valid session for it."""
 
