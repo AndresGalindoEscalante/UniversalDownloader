@@ -69,7 +69,7 @@ Para compilarlo en tu PC, ejecuta `build.bat`.
 
 ## Licencia
 
-UniversalDownloader es software libre bajo la licencia [GPL v3 o posterior](LICENSE).
+UniversalDownloader es software libre bajo la [licencia MIT](LICENSE).
 
 ## Sobre el desarrollo
 

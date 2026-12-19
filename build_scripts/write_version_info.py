@@ -22,7 +22,7 @@ TEMPLATE = """VSVersionInfo(
       StringStruct('FileDescription', '{name}'),
       StringStruct('FileVersion', '{version}'),
       StringStruct('InternalName', '{name}'),
-      StringStruct('LegalCopyright', 'GPL-3.0-or-later'),
+      StringStruct('LegalCopyright', 'MIT License'),
       StringStruct('OriginalFilename', '{name}.exe'),
       StringStruct('ProductName', '{name}'),
       StringStruct('ProductVersion', '{version}')])]),
