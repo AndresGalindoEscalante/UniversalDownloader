@@ -1,0 +1,145 @@
+# Builds UniversalDownloader.exe from source on GitHub's own machines and, once SignPath is
+# set up, sends it to SignPath to be signed.
+#
+# - Every push to main, every pull request and every manual run: build and keep the .exe
+#   as a downloadable artifact of the run (signed with the SignPath test certificate if
+#   SignPath is set up).
+# - A pushed version tag such as 1.3.0: build, sign with the release certificate (after
+#   manual approval in SignPath) and create a draft release with the signed .exe.
+#
+# SignPath is used only when the repository variable SIGNPATH_ORGANIZATION_ID exists
+# (Settings > Secrets and variables > Actions). See CODE_SIGNING_POLICY.md.
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FFMPEG_TAG: n9.1
+  LAME_URL: https://sourceforge.net/projects/lame/files/lame/3.100/lame-3.100.tar.gz/download
+  LAME_SHA256: ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e
+
+jobs:
+  ffmpeg:
+    name: Build minimal ffmpeg
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the cross compiler
+        run: sudo apt-get update && sudo apt-get install -y mingw-w64 nasm make
+
+      - name: Get the ffmpeg and LAME sources
+        run: |
+          git clone --depth 1 --branch "$FFMPEG_TAG" https://github.com/FFmpeg/FFmpeg.git sources/ffmpeg
+          curl -fsSL -o sources/lame.tar.gz "$LAME_URL"
+          echo "$LAME_SHA256  sources/lame.tar.gz" | sha256sum -c -
+          tar xzf sources/lame.tar.gz -C sources
+
+      - name: Build ffmpeg.exe
+        run: sh ffmpeg-minimal/build_ffmpeg.sh sources/ffmpeg sources/lame-3.100 output windows
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg
+          path: output/ffmpeg.exe
+          if-no-files-found: error
+
+  build:
+    name: Build UniversalDownloader.exe
+    needs: ffmpeg
+    runs-on: windows-2025
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Use the ffmpeg built from source
+        uses: actions/download-artifact@v4
+        with:
+          name: ffmpeg
+          path: bin
+
+      - name: Read the version from the code
+        id: version
+        shell: bash
+        run: echo "version=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' app/updates.py)" >> "$GITHUB_OUTPUT"
+
+      - name: Check that the tag matches the version in the code
+        if: github.ref_type == 'tag' && steps.version.outputs.version != github.ref_name
+        run: |
+          echo "::error::The tag is ${{ github.ref_name }} but app/updates.py says ${{ steps.version.outputs.version }}"
+          exit 1
+
+      - name: Build
+        shell: cmd
+        run: build.bat no-pause
+
+      - name: Upload the unsigned .exe
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: UniversalDownloader-unsigned
+          path: dist/UniversalDownloader.exe
+          if-no-files-found: error
+
+  sign:
+    name: Sign with SignPath
+    needs: build
+    # Forks and pull requests from forks cannot use the SignPath token.
+    if: vars.SIGNPATH_ORGANIZATION_ID != '' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Submit the signing request
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'UniversalDownloader' }}
+          signing-policy-slug: ${{ github.ref_type == 'tag' && 'release-signing' || 'test-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'initial' }}
+          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
+          parameters: |
+            version: "${{ needs.build.outputs.version }}"
+          wait-for-completion: true
+          # Release signing waits for your manual approval in SignPath (up to 5 hours).
+          wait-for-completion-timeout-in-seconds: 18000
+          output-artifact-directory: signed
+
+      - name: Upload the signed .exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: UniversalDownloader-signed
+          path: signed/UniversalDownloader.exe
+          if-no-files-found: error
+
+      - name: Create a draft release with the signed .exe
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'EOF'
+          Descarga `UniversalDownloader.exe` y ábrelo con doble clic.
+
+          Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org) ([Code signing policy](https://github.com/${{ github.repository }}/blob/main/CODE_SIGNING_POLICY.md)).
+          EOF
+          gh release create "${{ github.ref_name }}" signed/UniversalDownloader.exe \
+            --repo "${{ github.repository }}" --draft --verify-tag \
+            --title "${{ github.ref_name }}" --notes-file notes.md

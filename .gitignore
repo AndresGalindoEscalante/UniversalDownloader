@@ -5,3 +5,4 @@ dist/
 *.log
 .venv/
 cookies*.txt
+version_info.txt
