@@ -23,11 +23,13 @@ if not defined DENO goto error
 rem Product name and version shown in the .exe properties (taken from app\updates.py).
 python build_scripts\write_version_info.py version_info.txt || goto error
 
+rem mutagen (GPL) is left out: yt-dlp only uses it to embed thumbnails, which the program never does.
 python -m PyInstaller --noconfirm --clean --onefile --windowed --log-level WARN ^
   --name UniversalDownloader ^
   --icon res\icon.ico ^
   --version-file version_info.txt ^
   --copy-metadata yt-dlp ^
+  --exclude-module mutagen ^
   --add-data "res\icon.ico;res" ^
   --add-data "licenses;licenses" ^
   --add-binary "%FFMPEG%;bin" ^
