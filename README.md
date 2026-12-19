@@ -26,8 +26,8 @@ abrirlo, pulsa **Más información → Ejecutar de todas formas**.
 
 | Formato | Para qué sirve |
 |---|---|
-| Video compatible | Se ve en casi cualquier sitio: WhatsApp, móvil, televisión |
-| Video máxima calidad | La mejor resolución disponible, hasta 4K. Puede no funcionar en WhatsApp |
+| Video compatible | El recomendado: se ve en casi cualquier dispositivo y aplicación |
+| Video máxima calidad | La mejor resolución disponible, hasta 4K. Puede no verse en algunos dispositivos o aplicaciones |
 | Video 720p | Ocupa menos |
 | Solo audio | Guarda un MP3 |
 

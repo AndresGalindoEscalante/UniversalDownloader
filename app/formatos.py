@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass
 
-# Prefers H.264 video and AAC (m4a) audio: what WhatsApp, Instagram, phones and
-# almost any player accept. On YouTube it goes up to 1080p.
+# Prefers H.264 video and AAC (m4a) audio: what phones, TVs, messaging apps
+# and almost any player accept. On YouTube it goes up to 1080p.
 ORDEN_COMPATIBLE = ("vcodec:h264", "res", "acodec:m4a")
 
 
@@ -29,8 +29,8 @@ class Formato:
         return opts
 
 
-COMPATIBLE = Formato("Video compatible (WhatsApp, móvil)", "bv*+ba/b", "b", compatible=True)
-# The best available (usually VP9 or AV1); WhatsApp and some players do not accept it.
+COMPATIBLE = Formato("Video compatible (recomendado)", "bv*+ba/b", "b", compatible=True)
+# The best available (usually VP9 or AV1); some apps and players do not accept it.
 MAXIMA = Formato("Video máxima calidad (4K, VP9/AV1)", "bv*+ba/b", "b")
 HD_720 = Formato(
     "Video 720p", "bv*[height<=720]+ba/b[height<=720]/b", "b[height<=720]/b", compatible=True
