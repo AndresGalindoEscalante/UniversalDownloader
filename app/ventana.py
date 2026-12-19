@@ -5,8 +5,10 @@ import subprocess
 import sys
 import threading
 import tkinter as tk
+import webbrowser
 from tkinter import filedialog, messagebox, ttk
 
+from .actualizaciones import PAGINA, buscar_version_nueva
 from .errores import ErrorDescarga
 from .estilo import Estilo, activar_alta_resolucion, calcular_escala, escala_monitor, poner_icono
 from .formatos import FORMATOS, POR_DEFECTO, por_nombre
@@ -29,7 +31,8 @@ class Ventana(tk.Tk):
         self.ocupado = False
 
         self.estilo = Estilo(self)
-        self.separaciones = []  # (widget, space above, space below) at scale 1
+        self.separaciones = []  # (widget, column, space above, space below) at scale 1
+        self.filas = 0
         self.textos_largos = []  # labels that wrap according to the width
         self.ajuste_pendiente = None
         self.crear_controles()
@@ -37,6 +40,8 @@ class Ventana(tk.Tk):
         self.ajustar()
         self.bind("<Configure>", self.al_cambiar_tamano)
         self.bind("<Return>", lambda _e: self.iniciar())
+        # Once the window is already on screen, so that it never delays the start.
+        self.after(500, lambda: threading.Thread(target=self.comprobar_version, daemon=True).start())
 
     # --- construction ---
     def crear_controles(self):
@@ -49,6 +54,15 @@ class Ventana(tk.Tk):
             arriba=2,
             abajo=22,
         )
+
+        self.texto_version = ttk.Label(self.tarjeta, style="Campo.TLabel")
+        self.aviso_version = (
+            self.texto_version,
+            ttk.Button(self.tarjeta, text="Descargarla", command=lambda: webbrowser.open(PAGINA)),
+        )
+        self.fila(*self.aviso_version, abajo=18)
+        for control in self.aviso_version:
+            control.grid_remove()  # hidden until a new version is found
 
         self.campo("Enlace")
         entrada = ttk.Entry(self.tarjeta, textvariable=self.url, font=self.estilo.normal)
@@ -98,12 +112,12 @@ class Ventana(tk.Tk):
 
     def fila(self, control, lateral=None, arriba=0, abajo=0):
         """Add a row: a full-width widget, or one with a button on its right."""
-        numero = len({c.grid_info()["row"] for c, *_ in self.separaciones})
-        control.grid(row=numero, column=0, columnspan=1 if lateral else 2, sticky="ew")
-        self.separaciones.append((control, arriba, abajo))
+        control.grid(row=self.filas, column=0, columnspan=1 if lateral else 2, sticky="ew")
+        self.separaciones.append((control, 0, arriba, abajo))
         if lateral:
-            lateral.grid(row=numero, column=1, sticky="nsew")
-            self.separaciones.append((lateral, arriba, abajo))
+            lateral.grid(row=self.filas, column=1, sticky="nsew")
+            self.separaciones.append((lateral, 1, arriba, abajo))
+        self.filas += 1
 
     # --- size ---
     def ocupar_pantalla(self):
@@ -134,9 +148,9 @@ class Ventana(tk.Tk):
         px = self.estilo.px
         if cambio:
             self.tarjeta.configure(padding=(px(36), px(28)))
-            for control, arriba, abajo in self.separaciones:
-                izquierda = px(10) if control.grid_info()["column"] else 0
-                control.grid_configure(padx=(izquierda, 0), pady=(px(arriba), px(abajo)))
+            for control, columna, arriba, abajo in self.separaciones:
+                if control.winfo_manager():  # configuring a hidden widget would show it
+                    control.grid_configure(padx=(px(10) * columna, 0), pady=(px(arriba), px(abajo)))
         ancho_tarjeta = min(px(820), ancho - px(32))
         for etiqueta, lateral in self.textos_largos:
             ocupado = lateral.winfo_reqwidth() + px(10) if lateral else 0
@@ -185,6 +199,13 @@ class Ventana(tk.Tk):
         datos = (url, self.carpeta.get(), por_nombre(self.formato.get()))
         threading.Thread(target=self.descargar, args=datos, daemon=True).start()
 
+    def mostrar_version_nueva(self, version):
+        self.texto_version.configure(text=f"Hay una versión nueva: {version}")
+        for control in self.aviso_version:
+            control.grid()
+        self.estilo.escala = None  # forces the spacing to be applied to the new row
+        self.ajustar()
+
     # --- worker thread: only touches the window through after() ---
     def descargar(self, url, carpeta, formato):
         try:
@@ -195,6 +216,14 @@ class Ventana(tk.Tk):
 
     def al_progresar(self, pct, texto):
         self.after(0, self.actualizar, pct, texto)
+
+    def comprobar_version(self):
+        version = buscar_version_nueva()
+        if version:
+            try:
+                self.after(0, self.mostrar_version_nueva, version)
+            except RuntimeError:
+                pass  # the window was closed in the meantime
 
     # --- back on the main thread ---
     def actualizar(self, pct, texto):

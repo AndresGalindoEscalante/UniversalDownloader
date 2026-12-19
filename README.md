@@ -34,4 +34,11 @@ abrirlo, pulsa **Más información → Ejecutar de todas formas**.
 Algunos sitios, como Reddit, piden iniciar sesión. Entra una vez en el sitio con Firefox y vuelve a
 pulsar **Descargar**: el programa usará esa sesión.
 
+Al abrirse, el programa mira en GitHub si hay una versión nueva y, si la hay, te ofrece descargarla.
+
 Descarga solo videos que tengas derecho a guardar.
+
+## Licencias
+
+El .exe incluye ffmpeg (GPL v3) y otros programas libres. Los detalles están en la carpeta
+[licencias](licencias/README.md).

@@ -21,6 +21,7 @@ python -m PyInstaller --noconfirm --clean --onefile --windowed --log-level WARN 
   --name UniversalDownloader ^
   --icon res\descargador.ico ^
   --add-data "res\descargador.ico;res" ^
+  --add-data "licencias;licencias" ^
   --add-binary "%FFMPEG%;bin" ^
   --add-binary "%DENO%;bin" ^
   descargador.py || goto error
