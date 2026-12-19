@@ -41,6 +41,8 @@ TEXTOS = {
     "preparando": "Preparando el motor de descarga…",
     "pide_sesion": "El sitio pide sesión. Usando la de Firefox…",
     "descargando": "Descargando… {pct}%  {velocidad}  quedan {tiempo}",
+    "cancelando": "Cancelando…",
+    "cancelada": "Descarga cancelada.",
     "procesando": "Procesando archivo…",
     "video": "video",
     "error_yt_dlp": "No se pudo cargar yt-dlp: {error}",

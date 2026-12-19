@@ -41,6 +41,8 @@ TEXTOS = {
     "preparando": "Préparation du moteur de téléchargement…",
     "pide_sesion": "Le site demande une connexion. Utilisation de celle de Firefox…",
     "descargando": "Téléchargement… {pct} %  {velocidad}  reste {tiempo}",
+    "cancelando": "Annulation…",
+    "cancelada": "Téléchargement annulé.",
     "procesando": "Traitement du fichier…",
     "video": "vidéo",
     "error_yt_dlp": "Impossible de charger yt-dlp : {error}",

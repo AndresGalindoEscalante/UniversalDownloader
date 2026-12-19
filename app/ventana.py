@@ -9,7 +9,7 @@ import webbrowser
 from tkinter import messagebox, ttk
 
 from .actualizaciones import PAGINA, buscar_version_nueva
-from .errores import ErrorDescarga
+from .errores import DescargaCancelada, ErrorDescarga
 from .estilo import Estilo, activar_alta_resolucion, calcular_escala, escala_monitor, poner_icono
 from .formatos import FORMATOS, POR_DEFECTO, por_clave
 from .idiomas import t, usar
@@ -32,6 +32,7 @@ class Ventana(tk.Tk):
         self.estado = tk.StringVar(value=t("inicio"))
         self.ocupado = False
         self.version_nueva = None
+        self.cancelar = threading.Event()  # set by the Cancel button
 
         self.estilo = Estilo(self)
         self.separaciones = []  # (widget, column, space above, space below) at scale 1
@@ -113,8 +114,12 @@ class Ventana(tk.Tk):
         self.separaciones, self.filas, self.textos_largos = [], 0, []
         self.crear_controles()
         self.barra["value"] = progreso
-        if self.ocupado:
+        if self.cancelar.is_set() and self.ocupado:
+            self.boton.configure(text=t("cancelar"), command=self.cancelar_descarga)
             self.boton.state(["disabled"])
+            self.estado.set(t("cancelando"))
+        elif self.ocupado:
+            self.boton.configure(text=t("cancelar"), command=self.cancelar_descarga)
         else:
             self.estado.set(t("inicio"))
         if self.version_nueva:
@@ -227,12 +232,19 @@ class Ventana(tk.Tk):
             return
         self.ocupado = True
         self.guardar_ajustes()
-        self.boton.state(["disabled"])
+        self.cancelar.clear()
+        # While downloading, the same button cancels.
+        self.boton.configure(text=t("cancelar"), command=self.cancelar_descarga)
         self.barra["value"] = 0
         self.estado.set(t("analizando"))
         # The values are read here because tkinter can only be used from the main thread.
         datos = (url, self.carpeta.get(), self.formato_elegido())
         threading.Thread(target=self.descargar, args=datos, daemon=True).start()
+
+    def cancelar_descarga(self):
+        self.cancelar.set()
+        self.boton.state(["disabled"])
+        self.estado.set(t("cancelando"))
 
     def mostrar_version_nueva(self, version):
         self.version_nueva = version
@@ -245,8 +257,10 @@ class Ventana(tk.Tk):
     # --- worker thread: only touches the window through after() ---
     def descargar(self, url, carpeta, formato):
         try:
-            titulo = self.descargador.descargar(url, carpeta, formato, self.al_progresar)
+            titulo = self.descargador.descargar(url, carpeta, formato, self.al_progresar, self.cancelar)
             self.after(0, self.terminar, True, t("listo", titulo=titulo))
+        except DescargaCancelada:
+            self.after(0, self.terminar, None, t("cancelada"))
         except ErrorDescarga as e:
             self.after(0, self.terminar, False, str(e))
 
@@ -263,15 +277,21 @@ class Ventana(tk.Tk):
 
     # --- back on the main thread ---
     def actualizar(self, pct, texto):
+        if self.cancelar.is_set():
+            return  # keep showing "Cancelando…" until it stops
         self.barra["value"] = pct
         self.estado.set(texto)
 
     def terminar(self, ok, texto):
+        """ok: True if it finished, False if it failed, None if the user cancelled it."""
         self.ocupado = False
+        self.boton.configure(text=t("descargar"), command=self.iniciar)
         self.boton.state(["!disabled"])
         self.estado.set(texto.split("\n\n")[0])  # the steps to follow go in the dialog
         if ok:
             self.url.set("")
+        elif ok is None:
+            self.barra["value"] = 0  # the link stays, in case they want to try again
         else:
             self.barra["value"] = 0
             messagebox.showerror(t("fallo_titulo"), texto)

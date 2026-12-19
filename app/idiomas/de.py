@@ -42,6 +42,8 @@ TEXTOS = {
     "preparando": "Download-Modul wird vorbereitet…",
     "pide_sesion": "Die Seite verlangt eine Anmeldung. Die von Firefox wird verwendet…",
     "descargando": "Wird heruntergeladen… {pct} %  {velocidad}  noch {tiempo}",
+    "cancelando": "Wird abgebrochen…",
+    "cancelada": "Download abgebrochen.",
     "procesando": "Datei wird verarbeitet…",
     "video": "Video",
     "error_yt_dlp": "yt-dlp konnte nicht geladen werden: {error}",
