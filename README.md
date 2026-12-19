@@ -1,46 +1,37 @@
+<img src="res/descargador.ico" width="96" alt="Icono de UniversalDownloader">
+
 # UniversalDownloader
 
-Programa de escritorio para Windows que descarga videos con [yt-dlp](https://github.com/yt-dlp/yt-dlp).
-Funciona con YouTube, Reddit, TikTok, Instagram, X y muchos sitios más. No descarga contenido con DRM
-(Netflix, Disney+, etc.).
+Programa para Windows que descarga videos de internet. Pegas el enlace, eliges el formato y listo.
 
-## Abrir en VS Code
+Funciona con YouTube, Reddit, TikTok, Instagram, X, Facebook, Vimeo y muchos sitios más, gracias a
+[yt-dlp](https://github.com/yt-dlp/yt-dlp). No descarga contenido protegido con DRM, como el de Netflix
+o Disney+.
 
-1. Abre la carpeta del proyecto y acepta instalar la extensión de Python recomendada.
-2. Ejecuta la tarea **Instalar o actualizar dependencias** (Terminal → Ejecutar tarea).
-3. Instala ffmpeg si no lo tienes: `winget install --id Gyan.FFmpeg -e`
+## Descargar
 
-| Tecla | Qué hace |
+Descarga `UniversalDownloader.exe` desde
+[la página de versiones](https://github.com/AndresGalindoEscalante/UniversalDownloader/releases) y ábrelo
+con doble clic. No hay que instalar nada más.
+
+La primera vez, Windows puede avisar de que no reconoce el programa, porque no está firmado. Para
+abrirlo, pulsa **Más información → Ejecutar de todas formas**.
+
+## Cómo se usa
+
+1. Copia el enlace del video y pulsa **Pegar**.
+2. Elige dónde guardarlo. Por defecto, en Descargas.
+3. Elige el formato.
+4. Pulsa **Descargar**.
+
+| Formato | Para qué sirve |
 |---|---|
-| `F5` | Ejecuta el programa con el depurador |
-| `Ctrl+F5` | Lo ejecuta sin depurar |
-| `Ctrl+Mayús+B` | Compila `dist\UniversalDownloader.exe` |
+| Video compatible | Se ve en casi cualquier sitio: WhatsApp, móvil, televisión |
+| Video máxima calidad | La mejor resolución disponible, hasta 4K. Puede no funcionar en WhatsApp |
+| Video 720p | Ocupa menos |
+| Solo audio | Guarda un MP3 |
 
-Sin VS Code: `Abrir descargador.bat` ejecuta el programa y `compilar.bat` crea el .exe.
+Algunos sitios, como Reddit, piden iniciar sesión. Entra una vez en el sitio con Firefox y vuelve a
+pulsar **Descargar**: el programa usará esa sesión.
 
-## Estructura
-
-```
-descargador.py          Arranca el programa
-app/
-├── ventana.py          Ventana: botones, barra y mensajes
-├── estilo.py           Colores, letras y escala según la pantalla
-├── descargador.py      Descargador: yt-dlp y sesión de Firefox
-├── formatos.py         Formatos del desplegable
-├── herramientas.py     Localiza ffmpeg y Deno
-└── errores.py          Errores y sus mensajes
-res/
-├── descargador.ico     El icono del programa
-└── icon.png            El dibujo original
-requirements.txt        Lo necesario para ejecutarlo
-requirements-dev.txt    Lo anterior más PyInstaller, para compilar
-```
-
-Para añadir un formato, créalo en `app/formatos.py` y súmalo a `FORMATOS`.
-
-## Notas
-
-- **Sitios que piden sesión** (como Reddit): inicia sesión una vez en Firefox. El programa la usa
-  solo cuando el sitio la exige.
-- **El .exe no se actualiza solo.** Si un sitio deja de funcionar, vuelve a compilarlo.
-- Cierra el programa antes de compilar: Windows no deja reemplazar un .exe abierto.
+Descarga solo videos que tengas derecho a guardar.
