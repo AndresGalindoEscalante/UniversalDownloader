@@ -119,6 +119,9 @@ class Theme:
             background=[("readonly", CARD)],
             selectbackground=[("readonly", CARD)],
             selectforeground=[("readonly", TEXT)],
+            # clam paints the text white when a read-only list has the focus, as it happens
+            # after closing it, which made the choice invisible on the white field.
+            foreground=[("readonly", TEXT)],
         )
         conf("TButton", background=BACKGROUND, bordercolor=BORDER, lightcolor=BACKGROUND, darkcolor=BACKGROUND, focuscolor=ACCENT)
         style_map("TButton", background=[("pressed", BORDER), ("active", "#e0e6f2")])
