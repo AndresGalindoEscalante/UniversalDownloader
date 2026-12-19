@@ -4,7 +4,8 @@ import json
 import os
 from dataclasses import asdict, dataclass, fields
 
-from .formatos import FORMATOS, POR_DEFECTO
+from .formatos import FORMATOS, NOMBRES_ANTIGUOS, POR_DEFECTO
+from .idiomas import AUTOMATICO, IDIOMAS
 
 
 def carpeta_datos():
@@ -15,7 +16,8 @@ def carpeta_datos():
 @dataclass
 class Ajustes:
     carpeta: str = os.path.join(os.path.expanduser("~"), "Downloads")
-    formato: str = POR_DEFECTO.nombre
+    formato: str = POR_DEFECTO.clave  # Formato.clave (app/formatos.py)
+    idioma: str = AUTOMATICO  # language code (app/idiomas), or "" to follow Windows
     actualizar_yt_dlp: bool = True  # download newer yt-dlp versions at startup (app/motor.py)
     avisar_versiones: bool = True  # tell the user about new versions of the program
 
@@ -33,8 +35,11 @@ class Ajustes:
                 valor = guardados.get(campo.name)
                 if isinstance(valor, type(getattr(ajustes, campo.name))):
                     setattr(ajustes, campo.name, valor)
-        if ajustes.formato not in [f.nombre for f in FORMATOS]:
-            ajustes.formato = POR_DEFECTO.nombre  # a format that no longer exists
+        ajustes.formato = NOMBRES_ANTIGUOS.get(ajustes.formato, ajustes.formato)
+        if ajustes.formato not in [f.clave for f in FORMATOS]:
+            ajustes.formato = POR_DEFECTO.clave  # a format that no longer exists
+        if ajustes.idioma not in IDIOMAS:
+            ajustes.idioma = AUTOMATICO
         return ajustes
 
     def guardar(self, ruta=None):

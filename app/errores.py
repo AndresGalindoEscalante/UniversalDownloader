@@ -1,5 +1,7 @@
 """Program errors, with messages meant to be shown to the user."""
 
+from .idiomas import t
+
 
 class ErrorDescarga(Exception):
     """The download failed. The error text can be shown as is."""
@@ -8,16 +10,6 @@ class ErrorDescarga(Exception):
 class SesionNoDisponible(ErrorDescarga):
     """The site requires a login and Firefox has no valid session for it."""
 
-
-SIN_FIREFOX = (
-    "Este sitio pide iniciar sesión y no se pudo leer la de Firefox.\n\n"
-    "Instala Firefox, inicia sesión en el sitio y vuelve a pulsar Descargar."
-)
-SIN_SESION = (
-    "Este sitio pide iniciar sesión.\n\n"
-    "Abre Firefox, inicia sesión en el sitio y vuelve a pulsar Descargar. "
-    "Solo hace falta la primera vez."
-)
 
 
 def pide_sesion(mensaje):
@@ -32,9 +24,9 @@ def pide_sesion(mensaje):
 def traducir(mensaje):
     """Turn a yt-dlp error into an understandable message."""
     if "DRM" in mensaje:
-        return "Este video está protegido con DRM y no se puede descargar."
+        return t("drm")
     if "Unsupported URL" in mensaje:
-        return "Esta página no es compatible o no contiene un video."
+        return t("no_compatible")
     if "not a bot" in mensaje:
-        return "YouTube ha limitado las descargas por ahora. Espera un rato y vuelve a intentarlo."
+        return t("youtube_limitado")
     return mensaje.replace("ERROR: ", "")

@@ -1,36 +1,40 @@
-"""Options window: default folder and format, and automatic updates."""
+"""Options window: default folder and format, language, and automatic updates."""
 
 import os
 import tkinter as tk
 from tkinter import filedialog, ttk
 
 from .estilo import ACENTO, BORDE, TARJETA
-from .formatos import FORMATOS
+from .formatos import FORMATOS, por_clave
+from .idiomas import AUTOMATICO, IDIOMAS, t
 
 
 def elegir_carpeta(padre, inicial):
     """Open the Windows folder picker. Returns the chosen folder, or None if cancelled."""
     carpeta = filedialog.askdirectory(
-        parent=padre, initialdir=inicial, mustexist=True, title="Elige dónde guardar los videos"
+        parent=padre, initialdir=inicial, mustexist=True, title=t("elegir_titulo")
     )
     return os.path.normpath(carpeta) if carpeta else None
 
 
 class Opciones(tk.Toplevel):
-    """Modal window. Calls al_guardar(ajustes) when the user presses Guardar."""
+    """Modal window. Calls al_guardar(ajustes, idioma_cambiado) when the user presses Save."""
 
     def __init__(self, ventana, ajustes, al_guardar):
         super().__init__(ventana)
         self.ajustes = ajustes
         self.al_guardar = al_guardar
-        self.title("Opciones")
+        self.title(t("opciones"))
         self.transient(ventana)
         self.resizable(False, False)
         px = ventana.estilo.px
         self._estilos(ventana.estilo)
 
         self.carpeta = tk.StringVar(value=ajustes.carpeta)
-        self.formato = tk.StringVar(value=ajustes.formato)
+        self.formato = tk.StringVar(value=por_clave(ajustes.formato).nombre)
+        # Each language in its own name, so that anyone can find theirs.
+        self.idiomas = {t("idioma_automatico"): AUTOMATICO, **{m.NOMBRE: c for c, m in IDIOMAS.items()}}
+        self.idioma = tk.StringVar(value=next(n for n, c in self.idiomas.items() if c == ajustes.idioma))
         self.actualizar_yt_dlp = tk.BooleanVar(value=ajustes.actualizar_yt_dlp)
         self.avisar_versiones = tk.BooleanVar(value=ajustes.avisar_versiones)
 
@@ -40,34 +44,41 @@ class Opciones(tk.Toplevel):
         fuente = ventana.estilo.normal
         espacio = (0, px(14))
 
-        ttk.Label(marco, text="Carpeta de descarga", style="Campo.TLabel").grid(
+        ttk.Label(marco, text=t("carpeta_descarga"), style="Campo.TLabel").grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, px(6))
         )
         ttk.Entry(marco, textvariable=self.carpeta, font=fuente).grid(row=1, column=0, sticky="ew", pady=espacio)
-        ttk.Button(marco, text="Elegir…", command=self._elegir).grid(
+        ttk.Button(marco, text=t("elegir"), command=self._elegir).grid(
             row=1, column=1, sticky="nsew", padx=(px(10), 0), pady=espacio
         )
 
-        ttk.Label(marco, text="Formato", style="Campo.TLabel").grid(
+        ttk.Label(marco, text=t("formato"), style="Campo.TLabel").grid(
             row=2, column=0, columnspan=2, sticky="w", pady=(0, px(6))
         )
         ttk.Combobox(
             marco, textvariable=self.formato, values=[f.nombre for f in FORMATOS], state="readonly", font=fuente
-        ).grid(row=3, column=0, columnspan=2, sticky="ew", pady=(0, px(20)))
+        ).grid(row=3, column=0, columnspan=2, sticky="ew", pady=espacio)
+
+        ttk.Label(marco, text=t("idioma"), style="Campo.TLabel").grid(
+            row=4, column=0, columnspan=2, sticky="w", pady=(0, px(6))
+        )
+        ttk.Combobox(
+            marco, textvariable=self.idioma, values=list(self.idiomas), state="readonly", font=fuente
+        ).grid(row=5, column=0, columnspan=2, sticky="ew", pady=(0, px(20)))
 
         ttk.Checkbutton(
-            marco, text="Mantener yt-dlp actualizado (recomendado)", variable=self.actualizar_yt_dlp
-        ).grid(row=4, column=0, columnspan=2, sticky="w", pady=(0, px(8)))
+            marco, text=t("actualizar_yt_dlp"), variable=self.actualizar_yt_dlp
+        ).grid(row=6, column=0, columnspan=2, sticky="w", pady=(0, px(8)))
         ttk.Checkbutton(
-            marco, text="Avisar cuando haya una versión nueva del programa", variable=self.avisar_versiones
-        ).grid(row=5, column=0, columnspan=2, sticky="w", pady=(0, px(22)))
+            marco, text=t("avisar_versiones"), variable=self.avisar_versiones
+        ).grid(row=7, column=0, columnspan=2, sticky="w", pady=(0, px(22)))
 
         botones = ttk.Frame(marco, style="Opciones.TFrame")
-        botones.grid(row=6, column=0, columnspan=2, sticky="e")
-        ttk.Button(botones, text="Guardar", style="Opciones.Principal.TButton", command=self._guardar).grid(
+        botones.grid(row=8, column=0, columnspan=2, sticky="e")
+        ttk.Button(botones, text=t("guardar"), style="Opciones.Principal.TButton", command=self._guardar).grid(
             row=0, column=0, padx=(0, px(10))
         )
-        ttk.Button(botones, text="Cancelar", command=self.destroy).grid(row=0, column=1)
+        ttk.Button(botones, text=t("cancelar"), command=self.destroy).grid(row=0, column=1)
 
         self.bind("<Escape>", lambda _e: self.destroy())
         self.bind("<Return>", lambda _e: self._guardar())
@@ -93,11 +104,15 @@ class Opciones(tk.Toplevel):
 
     def _guardar(self):
         self.ajustes.carpeta = self.carpeta.get().strip() or self.ajustes.carpeta
-        self.ajustes.formato = self.formato.get()
+        self.ajustes.formato = next((f.clave for f in FORMATOS if f.nombre == self.formato.get()),
+                                    self.ajustes.formato)
+        idioma = self.idiomas.get(self.idioma.get(), self.ajustes.idioma)
+        idioma_cambiado = idioma != self.ajustes.idioma
+        self.ajustes.idioma = idioma
         self.ajustes.actualizar_yt_dlp = self.actualizar_yt_dlp.get()
         self.ajustes.avisar_versiones = self.avisar_versiones.get()
-        self.al_guardar(self.ajustes)
-        self.destroy()
+        self.destroy()  # first, so that the main window can be rebuilt without it on top
+        self.al_guardar(self.ajustes, idioma_cambiado)
 
     def _centrar(self, ventana):
         self.update_idletasks()

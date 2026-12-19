@@ -2,7 +2,8 @@
 
 import os
 
-from .errores import SIN_FIREFOX, SIN_SESION, ErrorDescarga, SesionNoDisponible, pide_sesion, traducir
+from .errores import ErrorDescarga, SesionNoDisponible, pide_sesion, traducir
+from .idiomas import t
 
 
 class Descargador:
@@ -17,9 +18,9 @@ class Descargador:
         that runs the download. Raises ErrorDescarga if anything fails.
         """
         try:
-            yt_dlp = self.motor.cargar(lambda: al_progresar(0, "Preparando el motor de descarga…"))
+            yt_dlp = self.motor.cargar(lambda: al_progresar(0, t("preparando")))
         except Exception as e:  # noqa: BLE001
-            raise ErrorDescarga(f"No se pudo cargar yt-dlp: {e}") from e
+            raise ErrorDescarga(t("error_yt_dlp", error=e)) from e
         opts = self._opciones(carpeta, formato, al_progresar)
         try:
             os.makedirs(carpeta, exist_ok=True)
@@ -28,15 +29,15 @@ class Descargador:
             except yt_dlp.utils.DownloadError as e:
                 if not pide_sesion(str(e)):
                     raise
-                al_progresar(0, "El sitio pide sesión. Usando la de Firefox…")
+                al_progresar(0, t("pide_sesion"))
                 info = self._bajar_con_sesion(yt_dlp, url, opts)
         except ErrorDescarga:
             raise
         except yt_dlp.utils.DownloadError as e:
             raise ErrorDescarga(traducir(str(e))) from e
         except Exception as e:  # noqa: BLE001
-            raise ErrorDescarga(f"Error inesperado: {e}") from e
-        return info.get("title", "video") if info else "video"
+            raise ErrorDescarga(t("error_inesperado", error=e)) from e
+        return info.get("title", t("video")) if info else t("video")
 
     def _opciones(self, carpeta, formato, al_progresar):
         return {
@@ -63,12 +64,12 @@ class Descargador:
             try:
                 ydl.cookiejar  # forces the Firefox cookies to be read
             except Exception as e:  # noqa: BLE001
-                raise SesionNoDisponible(SIN_FIREFOX) from e
+                raise SesionNoDisponible(t("sin_firefox")) from e
             try:
                 return ydl.extract_info(url, download=True)
             except yt_dlp.utils.DownloadError as e:
                 if pide_sesion(str(e)):
-                    raise SesionNoDisponible(SIN_SESION) from e
+                    raise SesionNoDisponible(t("sin_sesion")) from e
                 raise
 
     @staticmethod
@@ -79,6 +80,6 @@ class Descargador:
             pct = hecho * 100 / total if total else 0
             vel = d.get("_speed_str", "").strip()
             eta = d.get("_eta_str", "").strip()
-            al_progresar(pct, f"Descargando… {pct:.1f}%  {vel}  quedan {eta}")
+            al_progresar(pct, t("descargando", pct=f"{pct:.1f}", velocidad=vel, tiempo=eta))
         elif d["status"] == "finished":
-            al_progresar(100, "Procesando archivo…")
+            al_progresar(100, t("procesando"))

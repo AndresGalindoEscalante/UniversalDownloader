@@ -11,7 +11,8 @@ from tkinter import messagebox, ttk
 from .actualizaciones import PAGINA, buscar_version_nueva
 from .errores import ErrorDescarga
 from .estilo import Estilo, activar_alta_resolucion, calcular_escala, escala_monitor, poner_icono
-from .formatos import FORMATOS, por_nombre
+from .formatos import FORMATOS, POR_DEFECTO, por_clave
+from .idiomas import t, usar
 from .opciones import Opciones
 
 
@@ -26,9 +27,11 @@ class Ventana(tk.Tk):
 
         self.url = tk.StringVar()
         self.carpeta = tk.StringVar(value=ajustes.carpeta)
-        self.formato = tk.StringVar(value=ajustes.formato)  # the folder is chosen in Opciones
-        self.estado = tk.StringVar(value="Pega un enlace y pulsa Descargar.")
+        # Shows the format name in the current language; ajustes.formato keeps its key.
+        self.formato = tk.StringVar(value=por_clave(ajustes.formato).nombre)  # the folder is chosen in Opciones
+        self.estado = tk.StringVar(value=t("inicio"))
         self.ocupado = False
+        self.version_nueva = None
 
         self.estilo = Estilo(self)
         self.separaciones = []  # (widget, column, space above, space below) at scale 1
@@ -50,11 +53,11 @@ class Ventana(tk.Tk):
         self.tarjeta = ttk.Frame(self, style="Tarjeta.TFrame")
         self.tarjeta.columnconfigure(0, weight=1)
 
-        opciones = ttk.Button(self.tarjeta, text="Opciones", command=self.abrir_opciones)
+        opciones = ttk.Button(self.tarjeta, text=t("opciones"), command=self.abrir_opciones)
         self.fila(ttk.Label(self.tarjeta, text="UniversalDownloader", style="Titulo.TLabel"), opciones)
         opciones.grid_configure(sticky="e")
         self.fila(
-            ttk.Label(self.tarjeta, text="YouTube, Reddit, TikTok, Instagram, X y más", style="Suave.TLabel"),
+            ttk.Label(self.tarjeta, text=t("subtitulo"), style="Suave.TLabel"),
             arriba=2,
             abajo=22,
         )
@@ -62,18 +65,18 @@ class Ventana(tk.Tk):
         self.texto_version = ttk.Label(self.tarjeta, style="Campo.TLabel")
         self.aviso_version = (
             self.texto_version,
-            ttk.Button(self.tarjeta, text="Descargarla", command=lambda: webbrowser.open(PAGINA)),
+            ttk.Button(self.tarjeta, text=t("descargarla"), command=lambda: webbrowser.open(PAGINA)),
         )
         self.fila(*self.aviso_version, abajo=18)
         for control in self.aviso_version:
             control.grid_remove()  # hidden until a new version is found
 
-        self.campo("Enlace")
+        self.campo(t("enlace"))
         entrada = ttk.Entry(self.tarjeta, textvariable=self.url, font=self.estilo.normal)
-        self.fila(entrada, ttk.Button(self.tarjeta, text="Pegar", command=self.pegar), abajo=16)
+        self.fila(entrada, ttk.Button(self.tarjeta, text=t("pegar"), command=self.pegar), abajo=16)
         entrada.focus()
 
-        self.campo("Formato")
+        self.campo(t("formato"))
         nombres = [f.nombre for f in FORMATOS]
         desplegable = ttk.Combobox(
             self.tarjeta, textvariable=self.formato, values=nombres, state="readonly", font=self.estilo.normal
@@ -82,7 +85,7 @@ class Ventana(tk.Tk):
         self.fila(desplegable, abajo=24)
 
         self.boton = ttk.Button(
-            self.tarjeta, text="Descargar", style="Principal.TButton", command=self.iniciar
+            self.tarjeta, text=t("descargar"), style="Principal.TButton", command=self.iniciar
         )
         self.fila(self.boton, abajo=16)
 
@@ -90,7 +93,7 @@ class Ventana(tk.Tk):
         self.fila(self.barra, abajo=10)
 
         texto_estado = ttk.Label(self.tarjeta, textvariable=self.estado, style="Suave.TLabel")
-        abrir = ttk.Button(self.tarjeta, text="Abrir carpeta", command=self.abrir_carpeta)
+        abrir = ttk.Button(self.tarjeta, text=t("abrir_carpeta"), command=self.abrir_carpeta)
         self.fila(texto_estado, abrir)
         self.textos_largos.append((texto_estado, abrir))
 
@@ -98,12 +101,26 @@ class Ventana(tk.Tk):
             aviso = ttk.Label(
                 self.tarjeta,
                 style="Aviso.TLabel",
-                text="Aviso: no se encontró ffmpeg. Se descargará la mejor versión que ya "
-                "traiga video y audio juntos (a veces menor calidad), y el audio no se "
-                "convertirá a MP3.",
+                text=t("sin_ffmpeg"),
             )
             self.fila(aviso, arriba=16)
             self.textos_largos.append((aviso, None))
+
+    def rehacer_controles(self):
+        """Build the window again, for example in another language, keeping what it shows."""
+        progreso = self.barra["value"]
+        self.tarjeta.destroy()
+        self.separaciones, self.filas, self.textos_largos = [], 0, []
+        self.crear_controles()
+        self.barra["value"] = progreso
+        if self.ocupado:
+            self.boton.state(["disabled"])
+        else:
+            self.estado.set(t("inicio"))
+        if self.version_nueva:
+            self.mostrar_version_nueva(self.version_nueva)
+        self.estilo.escala = None  # forces fonts and spacing to be applied to the new widgets
+        self.ajustar()
 
     def campo(self, texto):
         self.fila(ttk.Label(self.tarjeta, text=texto, style="Campo.TLabel"), abajo=6)
@@ -171,13 +188,20 @@ class Ventana(tk.Tk):
         self.guardar_ajustes()  # so that the window shows what is on screen now
         Opciones(self, self.ajustes, self.al_guardar_opciones)
 
-    def al_guardar_opciones(self, ajustes):
+    def al_guardar_opciones(self, ajustes, idioma_cambiado):
         self.carpeta.set(ajustes.carpeta)
-        self.formato.set(ajustes.formato)
+        if idioma_cambiado:
+            usar(ajustes.idioma)
+        self.formato.set(por_clave(ajustes.formato).nombre)
         ajustes.guardar()
+        if idioma_cambiado:
+            self.rehacer_controles()
+
+    def formato_elegido(self):
+        return next((f for f in FORMATOS if f.nombre == self.formato.get()), POR_DEFECTO)
 
     def guardar_ajustes(self):
-        self.ajustes.formato = self.formato.get()
+        self.ajustes.formato = self.formato_elegido().clave
         self.ajustes.guardar()
 
     def cerrar(self):
@@ -199,19 +223,20 @@ class Ventana(tk.Tk):
             return
         url = self.url.get().strip()
         if not url.startswith(("http://", "https://")):
-            messagebox.showwarning("Enlace no válido", "Pega un enlace que empiece por http:// o https://")
+            messagebox.showwarning(t("enlace_no_valido"), t("enlace_no_valido_texto"))
             return
         self.ocupado = True
         self.guardar_ajustes()
         self.boton.state(["disabled"])
         self.barra["value"] = 0
-        self.estado.set("Analizando enlace…")
+        self.estado.set(t("analizando"))
         # The values are read here because tkinter can only be used from the main thread.
-        datos = (url, self.carpeta.get(), por_nombre(self.formato.get()))
+        datos = (url, self.carpeta.get(), self.formato_elegido())
         threading.Thread(target=self.descargar, args=datos, daemon=True).start()
 
     def mostrar_version_nueva(self, version):
-        self.texto_version.configure(text=f"Hay una versión nueva: {version}")
+        self.version_nueva = version
+        self.texto_version.configure(text=t("version_nueva", version=version))
         for control in self.aviso_version:
             control.grid()
         self.estilo.escala = None  # forces the spacing to be applied to the new row
@@ -221,7 +246,7 @@ class Ventana(tk.Tk):
     def descargar(self, url, carpeta, formato):
         try:
             titulo = self.descargador.descargar(url, carpeta, formato, self.al_progresar)
-            self.after(0, self.terminar, True, f"Listo: {titulo}")
+            self.after(0, self.terminar, True, t("listo", titulo=titulo))
         except ErrorDescarga as e:
             self.after(0, self.terminar, False, str(e))
 
@@ -249,4 +274,4 @@ class Ventana(tk.Tk):
             self.url.set("")
         else:
             self.barra["value"] = 0
-            messagebox.showerror("No se pudo descargar", texto)
+            messagebox.showerror(t("fallo_titulo"), texto)

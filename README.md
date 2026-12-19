@@ -33,6 +33,9 @@ abrirlo, pulsa **Más información → Ejecutar de todas formas**.
 El programa recuerda el formato que usaste la última vez. En **Opciones** puedes elegir la carpeta
 y el formato por defecto, y si quieres que yt-dlp se actualice solo y que te avise de versiones nuevas.
 
+El programa está en español, inglés, portugués, francés, alemán e italiano. Por defecto usa el idioma
+de Windows (o español, si no es uno de esos), y puedes cambiarlo en **Opciones → Idioma**.
+
 Algunos sitios, como Reddit, piden iniciar sesión. Entra una vez en el sitio con Firefox y vuelve a
 pulsar **Descargar**: el programa usará esa sesión.
 

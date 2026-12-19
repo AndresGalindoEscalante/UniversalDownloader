@@ -20,12 +20,14 @@ if sys.stderr is None:
 from app.ajustes import Ajustes
 from app.descargador import Descargador
 from app.herramientas import Herramientas
+from app.idiomas import usar
 from app.motor import Motor
 from app.ventana import Ventana
 
 
 def main():
     ajustes = Ajustes.cargar()
+    usar(ajustes.idioma)  # the saved language, or the Windows one (Spanish if it is not available)
     # yt-dlp is imported on the first download, so that a newer one found at
     # startup can be used already. See app/motor.py.
     motor = Motor()
