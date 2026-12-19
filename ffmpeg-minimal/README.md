@@ -10,7 +10,7 @@ Qué sabe hacer:
 - Arreglar y descargar streams HLS (.m3u8 y .ts), también por HTTPS.
 
 No sabe recodificar video, incrustar miniaturas ni subtítulos, ni hacer de ffprobe. Si algún día el
-programa necesita algo de eso, hay que añadirlo a `compilar_ffmpeg.sh` y volver a compilar.
+programa necesita algo de eso, hay que añadirlo a `build_ffmpeg.sh` y volver a compilar.
 
 ## Cómo volver a compilarlo
 
@@ -21,8 +21,8 @@ sudo apt install mingw-w64 nasm make
 git clone --depth 1 --branch n9.1 https://github.com/FFmpeg/FFmpeg ffmpeg
 curl -L -o lame.tar.gz https://sourceforge.net/projects/lame/files/lame/3.100/lame-3.100.tar.gz/download
 tar xzf lame.tar.gz
-sh compilar_ffmpeg.sh ffmpeg lame-3.100 salida windows
+sh build_ffmpeg.sh ffmpeg lame-3.100 output windows
 ```
 
-Deja `salida/ffmpeg.exe`: cópialo a `bin/ffmpeg.exe`. Con `linux` en lugar de `windows` se compila
+Deja `output/ffmpeg.exe`: cópialo a `bin/ffmpeg.exe`. Con `linux` en lugar de `windows` se compila
 una versión para Linux, útil para probarla.

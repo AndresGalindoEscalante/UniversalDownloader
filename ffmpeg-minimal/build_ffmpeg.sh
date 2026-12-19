@@ -14,34 +14,34 @@ set -eu
 FFMPEG_SRC=$(cd "$1" && pwd)
 LAME_SRC=$(cd "$2" && pwd)
 mkdir -p "$3"
-SALIDA=$(cd "$3" && pwd)
-DESTINO=${4:-windows}
-TRABAJO="$SALIDA/obra-$DESTINO"
-PREFIJO="$TRABAJO/prefijo"
-NUCLEOS=$(nproc 2>/dev/null || echo 4)
+OUTPUT=$(cd "$3" && pwd)
+TARGET=${4:-windows}
+WORK="$OUTPUT/work-$TARGET"
+PREFIX="$WORK/prefix"
+CORES=$(nproc 2>/dev/null || echo 4)
 
-if [ "$DESTINO" = windows ]; then
+if [ "$TARGET" = windows ]; then
     HOST=x86_64-w64-mingw32
     LAME_HOST="--host=$HOST"
-    CRUZADO="--enable-cross-compile --arch=x86_64 --target-os=mingw32 --cross-prefix=$HOST-"
-    PROPIOS="--enable-w32threads --enable-schannel --extra-ldflags=-static"
+    CROSS="--enable-cross-compile --arch=x86_64 --target-os=mingw32 --cross-prefix=$HOST-"
+    PLATFORM_FLAGS="--enable-w32threads --enable-schannel --extra-ldflags=-static"
 else
     LAME_HOST=""
-    CRUZADO=""
-    PROPIOS="--enable-pthreads"
+    CROSS=""
+    PLATFORM_FLAGS="--enable-pthreads"
 fi
 
 # LAME (MP3 encoder), static.
-rm -rf "$TRABAJO" && mkdir -p "$TRABAJO/lame" "$TRABAJO/ffmpeg"
-cd "$TRABAJO/lame"
-"$LAME_SRC/configure" $LAME_HOST --prefix="$PREFIJO" --enable-static --disable-shared \
+rm -rf "$WORK" && mkdir -p "$WORK/lame" "$WORK/ffmpeg"
+cd "$WORK/lame"
+"$LAME_SRC/configure" $LAME_HOST --prefix="$PREFIX" --enable-static --disable-shared \
     --disable-frontend --disable-decoder --disable-gtktest >/dev/null
-make -j"$NUCLEOS" >/dev/null && make install >/dev/null
+make -j"$CORES" >/dev/null && make install >/dev/null
 
-cd "$TRABAJO/ffmpeg"
-"$FFMPEG_SRC/configure" $CRUZADO $PROPIOS \
-    --prefix="$PREFIJO" --pkg-config=false \
-    --extra-cflags="-I$PREFIJO/include" --extra-ldflags="-L$PREFIJO/lib" \
+cd "$WORK/ffmpeg"
+"$FFMPEG_SRC/configure" $CROSS $PLATFORM_FLAGS \
+    --prefix="$PREFIX" --pkg-config=false \
+    --extra-cflags="-I$PREFIX/include" --extra-ldflags="-L$PREFIX/lib" \
     --disable-everything --disable-autodetect --disable-doc --disable-debug \
     --disable-ffplay --disable-ffprobe --disable-avdevice --disable-swscale \
     --enable-static --disable-shared --enable-small \
@@ -53,11 +53,11 @@ cd "$TRABAJO/ffmpeg"
     --enable-bsfs \
     --enable-protocol=file,pipe,http,https,tcp,tls,crypto,hls,data,httpproxy \
     --enable-filter=aresample,aformat,anull,null,format,atrim,trim,acopy,copy >/dev/null
-make -j"$NUCLEOS" >/dev/null
+make -j"$CORES" >/dev/null
 
-if [ "$DESTINO" = windows ]; then
-    cp ffmpeg.exe "$SALIDA/ffmpeg.exe" && "$HOST-strip" "$SALIDA/ffmpeg.exe"
+if [ "$TARGET" = windows ]; then
+    cp ffmpeg.exe "$OUTPUT/ffmpeg.exe" && "$HOST-strip" "$OUTPUT/ffmpeg.exe"
 else
-    cp ffmpeg "$SALIDA/ffmpeg" && strip "$SALIDA/ffmpeg"
+    cp ffmpeg "$OUTPUT/ffmpeg" && strip "$OUTPUT/ffmpeg"
 fi
-echo "Listo: $SALIDA"
+echo "Listo: $OUTPUT"

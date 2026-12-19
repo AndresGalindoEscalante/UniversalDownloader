@@ -1,4 +1,4 @@
-<img src="res/descargador.ico" width="96" alt="Icono de UniversalDownloader">
+<img src="res/icon.ico" width="96" alt="Icono de UniversalDownloader">
 
 # UniversalDownloader
 
@@ -49,7 +49,7 @@ Descarga solo videos que tengas derecho a guardar.
 ## Licencias
 
 El .exe incluye ffmpeg (LGPL, en una versión reducida a lo que usa el programa) y otros programas libres. Los detalles están en la carpeta
-[licencias](licencias/README.md).
+[licencias](licenses/README.md).
 
 ## Sobre el desarrollo
 

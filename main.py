@@ -17,25 +17,25 @@ if sys.stdout is None:
 if sys.stderr is None:
     sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
-from app.ajustes import Ajustes
-from app.descargador import Descargador
-from app.herramientas import Herramientas
-from app.idiomas import usar
-from app.motor import Motor
-from app.ventana import Ventana
+from app.settings import Settings
+from app.downloader import Downloader
+from app.tools import Tools
+from app.languages import use
+from app.engine import Engine
+from app.window import MainWindow
 
 
 def main():
-    ajustes = Ajustes.cargar()
-    usar(ajustes.idioma)  # the saved language, or the Windows one (Spanish if it is not available)
+    settings = Settings.load()
+    use(settings.language)  # the saved language, or the Windows one (Spanish if it is not available)
     # yt-dlp is imported on the first download, so that a newer one found at
-    # startup can be used already. See app/motor.py.
-    motor = Motor()
-    if ajustes.actualizar_yt_dlp:
-        motor.comprobar_en_segundo_plano()
+    # startup can be used already. See app/engine.py.
+    engine = Engine()
+    if settings.update_yt_dlp:
+        engine.check_in_background()
     else:
-        motor.no_comprobar()
-    Ventana(Descargador(Herramientas(), motor), ajustes).mainloop()
+        engine.skip_check()
+    MainWindow(Downloader(Tools(), engine), settings).mainloop()
 
 
 if __name__ == "__main__":
