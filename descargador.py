@@ -17,19 +17,18 @@ if sys.stdout is None:
 if sys.stderr is None:
     sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
-try:
-    import yt_dlp  # noqa: F401
-except ImportError:
-    print("Falta yt-dlp. Instálalo con:  python -m pip install -U yt-dlp")
-    sys.exit(1)
-
 from app.descargador import Descargador
 from app.herramientas import Herramientas
+from app.motor import Motor
 from app.ventana import Ventana
 
 
 def main():
-    Ventana(Descargador(Herramientas())).mainloop()
+    # yt-dlp is imported on the first download, so that a newer one found at
+    # startup can be used already. See app/motor.py.
+    motor = Motor()
+    motor.comprobar_en_segundo_plano()
+    Ventana(Descargador(Herramientas(), motor)).mainloop()
 
 
 if __name__ == "__main__":

@@ -5,7 +5,8 @@ esta misma carpeta, y también dentro del .exe.
 
 | Programa | Licencia | Código fuente |
 |---|---|---|
-| [ffmpeg](ffmpeg.txt) 9.1, compilación "full" de [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) | GPL v3 | https://github.com/FFmpeg/FFmpeg/commit/74e4393595 |
+| [ffmpeg](ffmpeg.txt) 9.1, compilación mínima propia (ver [ffmpeg-minimo](../ffmpeg-minimo/README.md)) | LGPL v2.1 o posterior | https://github.com/FFmpeg/FFmpeg/commit/74e4393595 |
+| [LAME](lame.txt) 3.100, dentro de ffmpeg para crear MP3 | LGPL v2 o posterior | https://sourceforge.net/projects/lame/files/lame/3.100/ |
 | [mutagen](mutagen.txt) | GPL v2 o posterior | https://github.com/quodlibet/mutagen |
 | [Deno](deno.txt) | MIT | https://github.com/denoland/deno |
 | [Python](python.txt) | PSF | https://github.com/python/cpython |

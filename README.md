@@ -35,10 +35,13 @@ Algunos sitios, como Reddit, piden iniciar sesión. Entra una vez en el sitio co
 pulsar **Descargar**: el programa usará esa sesión.
 
 Al abrirse, el programa mira en GitHub si hay una versión nueva y, si la hay, te ofrece descargarla.
+También mantiene al día yt-dlp, la pieza que entiende cada sitio: si hay una versión nueva, la guarda
+en `%LOCALAPPDATA%\UniversalDownloader\yt-dlp` y la usa en lugar de la que trae el .exe. Así los sitios
+siguen funcionando aunque cambien, sin esperar a una versión nueva del programa.
 
 Descarga solo videos que tengas derecho a guardar.
 
 ## Licencias
 
-El .exe incluye ffmpeg (GPL v3) y otros programas libres. Los detalles están en la carpeta
+El .exe incluye ffmpeg (LGPL, en una versión reducida a lo que usa el programa) y otros programas libres. Los detalles están en la carpeta
 [licencias](licencias/README.md).

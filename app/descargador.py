@@ -2,14 +2,13 @@
 
 import os
 
-import yt_dlp
-
 from .errores import SIN_FIREFOX, SIN_SESION, ErrorDescarga, SesionNoDisponible, pide_sesion, traducir
 
 
 class Descargador:
-    def __init__(self, herramientas):
+    def __init__(self, herramientas, motor):
         self.herramientas = herramientas
+        self.motor = motor  # decides which yt-dlp is used (the bundled one or a newer one)
 
     def descargar(self, url, carpeta, formato, al_progresar):
         """Download the video and return its title.
@@ -17,16 +16,20 @@ class Descargador:
         al_progresar(percentage, text) is called as it advances, from the same thread
         that runs the download. Raises ErrorDescarga if anything fails.
         """
+        try:
+            yt_dlp = self.motor.cargar(lambda: al_progresar(0, "Preparando el motor de descarga…"))
+        except Exception as e:  # noqa: BLE001
+            raise ErrorDescarga(f"No se pudo cargar yt-dlp: {e}") from e
         opts = self._opciones(carpeta, formato, al_progresar)
         try:
             os.makedirs(carpeta, exist_ok=True)
             try:
-                info = self._bajar(url, opts)
+                info = self._bajar(yt_dlp, url, opts)
             except yt_dlp.utils.DownloadError as e:
                 if not pide_sesion(str(e)):
                     raise
                 al_progresar(0, "El sitio pide sesión. Usando la de Firefox…")
-                info = self._bajar_con_sesion(url, opts)
+                info = self._bajar_con_sesion(yt_dlp, url, opts)
         except ErrorDescarga:
             raise
         except yt_dlp.utils.DownloadError as e:
@@ -49,12 +52,12 @@ class Descargador:
         }
 
     @staticmethod
-    def _bajar(url, opts):
+    def _bajar(yt_dlp, url, opts):
         with yt_dlp.YoutubeDL(opts) as ydl:
             return ydl.extract_info(url, download=True)
 
     @staticmethod
-    def _bajar_con_sesion(url, opts):
+    def _bajar_con_sesion(yt_dlp, url, opts):
         # yt-dlp sends each site only its own cookies.
         with yt_dlp.YoutubeDL({**opts, "cookiesfrombrowser": ("firefox",)}) as ydl:
             try:

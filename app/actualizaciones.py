@@ -5,7 +5,7 @@ import re
 import urllib.request
 
 # Increase it before building a release, and use the same number as the release tag.
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 REPOSITORIO = "AndresGalindoEscalante/UniversalDownloader"
 API = f"https://api.github.com/repos/{REPOSITORIO}/releases/latest"
