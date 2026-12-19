@@ -45,3 +45,7 @@ Descarga solo videos que tengas derecho a guardar.
 
 El .exe incluye ffmpeg (LGPL, en una versión reducida a lo que usa el programa) y otros programas libres. Los detalles están en la carpeta
 [licencias](licencias/README.md).
+
+## Sobre el desarrollo
+
+Parte del código de este proyecto se ha escrito con ayuda de IA (Claude). Todos los cambios los he revisado y probado yo antes de publicarlos.
