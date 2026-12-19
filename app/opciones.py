@@ -52,7 +52,7 @@ class Opciones(tk.Toplevel):
             row=1, column=1, sticky="nsew", padx=(px(10), 0), pady=espacio
         )
 
-        ttk.Label(marco, text=t("formato"), style="Campo.TLabel").grid(
+        ttk.Label(marco, text=t("formato_defecto"), style="Campo.TLabel").grid(
             row=2, column=0, columnspan=2, sticky="w", pady=(0, px(6))
         )
         ttk.Combobox(
