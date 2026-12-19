@@ -17,6 +17,7 @@ if sys.stdout is None:
 if sys.stderr is None:
     sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
+from app.ajustes import Ajustes
 from app.descargador import Descargador
 from app.herramientas import Herramientas
 from app.motor import Motor
@@ -24,11 +25,15 @@ from app.ventana import Ventana
 
 
 def main():
+    ajustes = Ajustes.cargar()
     # yt-dlp is imported on the first download, so that a newer one found at
     # startup can be used already. See app/motor.py.
     motor = Motor()
-    motor.comprobar_en_segundo_plano()
-    Ventana(Descargador(Herramientas(), motor)).mainloop()
+    if ajustes.actualizar_yt_dlp:
+        motor.comprobar_en_segundo_plano()
+    else:
+        motor.no_comprobar()
+    Ventana(Descargador(Herramientas(), motor), ajustes).mainloop()
 
 
 if __name__ == "__main__":

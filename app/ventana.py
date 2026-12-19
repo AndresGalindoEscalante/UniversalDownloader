@@ -6,27 +6,27 @@ import sys
 import threading
 import tkinter as tk
 import webbrowser
-from tkinter import filedialog, messagebox, ttk
+from tkinter import messagebox, ttk
 
 from .actualizaciones import PAGINA, buscar_version_nueva
 from .errores import ErrorDescarga
 from .estilo import Estilo, activar_alta_resolucion, calcular_escala, escala_monitor, poner_icono
-from .formatos import FORMATOS, POR_DEFECTO, por_nombre
-
-CARPETA_POR_DEFECTO = os.path.join(os.path.expanduser("~"), "Downloads")
+from .formatos import FORMATOS, por_nombre
+from .opciones import Opciones, elegir_carpeta
 
 
 class Ventana(tk.Tk):
-    def __init__(self, descargador):
+    def __init__(self, descargador, ajustes):
         activar_alta_resolucion()
         super().__init__()
         self.descargador = descargador
+        self.ajustes = ajustes  # saved preferences (app/ajustes.py)
         self.title("UniversalDownloader")
         poner_icono(self)
 
         self.url = tk.StringVar()
-        self.carpeta = tk.StringVar(value=CARPETA_POR_DEFECTO)
-        self.formato = tk.StringVar(value=POR_DEFECTO.nombre)
+        self.carpeta = tk.StringVar(value=ajustes.carpeta)
+        self.formato = tk.StringVar(value=ajustes.formato)
         self.estado = tk.StringVar(value="Pega un enlace y pulsa Descargar.")
         self.ocupado = False
 
@@ -40,15 +40,19 @@ class Ventana(tk.Tk):
         self.ajustar()
         self.bind("<Configure>", self.al_cambiar_tamano)
         self.bind("<Return>", lambda _e: self.iniciar())
-        # Once the window is already on screen, so that it never delays the start.
-        self.after(500, lambda: threading.Thread(target=self.comprobar_version, daemon=True).start())
+        self.protocol("WM_DELETE_WINDOW", self.cerrar)
+        if ajustes.avisar_versiones:
+            # Once the window is already on screen, so that it never delays the start.
+            self.after(500, lambda: threading.Thread(target=self.comprobar_version, daemon=True).start())
 
     # --- construction ---
     def crear_controles(self):
         self.tarjeta = ttk.Frame(self, style="Tarjeta.TFrame")
         self.tarjeta.columnconfigure(0, weight=1)
 
-        self.fila(ttk.Label(self.tarjeta, text="UniversalDownloader", style="Titulo.TLabel"))
+        opciones = ttk.Button(self.tarjeta, text="Opciones", command=self.abrir_opciones)
+        self.fila(ttk.Label(self.tarjeta, text="UniversalDownloader", style="Titulo.TLabel"), opciones)
+        opciones.grid_configure(sticky="e")
         self.fila(
             ttk.Label(self.tarjeta, text="YouTube, Reddit, TikTok, Instagram, X y más", style="Suave.TLabel"),
             arriba=2,
@@ -81,6 +85,7 @@ class Ventana(tk.Tk):
         desplegable = ttk.Combobox(
             self.tarjeta, textvariable=self.formato, values=nombres, state="readonly", font=self.estilo.normal
         )
+        desplegable.bind("<<ComboboxSelected>>", lambda _e: self.guardar_ajustes())
         self.fila(desplegable, abajo=24)
 
         self.boton = ttk.Button(
@@ -170,9 +175,28 @@ class Ventana(tk.Tk):
             pass
 
     def elegir_carpeta(self):
-        carpeta = filedialog.askdirectory(initialdir=self.carpeta.get())
+        carpeta = elegir_carpeta(self, self.carpeta.get())
         if carpeta:
             self.carpeta.set(carpeta)
+            self.guardar_ajustes()
+
+    def abrir_opciones(self):
+        self.guardar_ajustes()  # so that the window shows what is on screen now
+        Opciones(self, self.ajustes, self.al_guardar_opciones)
+
+    def al_guardar_opciones(self, ajustes):
+        self.carpeta.set(ajustes.carpeta)
+        self.formato.set(ajustes.formato)
+        ajustes.guardar()
+
+    def guardar_ajustes(self):
+        self.ajustes.carpeta = self.carpeta.get().strip() or self.ajustes.carpeta
+        self.ajustes.formato = self.formato.get()
+        self.ajustes.guardar()
+
+    def cerrar(self):
+        self.guardar_ajustes()
+        self.destroy()
 
     def abrir_carpeta(self):
         carpeta = self.carpeta.get()
@@ -192,6 +216,7 @@ class Ventana(tk.Tk):
             messagebox.showwarning("Enlace no válido", "Pega un enlace que empiece por http:// o https://")
             return
         self.ocupado = True
+        self.guardar_ajustes()
         self.boton.state(["disabled"])
         self.barra["value"] = 0
         self.estado.set("Analizando enlace…")

@@ -61,6 +61,10 @@ class Motor:
         self._cerrojo = threading.Lock()
 
     # --- update (background thread) ---
+    def no_comprobar(self):
+        """Do not look for updates this time: use what there already is."""
+        self._comprobado.set()
+
     def comprobar_en_segundo_plano(self):
         threading.Thread(target=self._comprobar, daemon=True).start()
 

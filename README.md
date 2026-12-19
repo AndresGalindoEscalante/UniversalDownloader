@@ -31,6 +31,9 @@ abrirlo, pulsa **Más información → Ejecutar de todas formas**.
 | Video 720p | Ocupa menos |
 | Solo audio | Guarda un MP3 |
 
+El programa recuerda la carpeta y el formato que usaste la última vez. En **Opciones** puedes
+cambiarlos y elegir si quieres que yt-dlp se actualice solo y que te avise de versiones nuevas.
+
 Algunos sitios, como Reddit, piden iniciar sesión. Entra una vez en el sitio con Firefox y vuelve a
 pulsar **Descargar**: el programa usará esa sesión.
 
