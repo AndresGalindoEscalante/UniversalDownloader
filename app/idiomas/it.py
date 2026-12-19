@@ -23,6 +23,7 @@ TEXTOS = {
     "listo": "Fatto: {titulo}",
     "fallo_titulo": "Download non riuscito",
     # Options window
+    "formato_defecto": "Formato predefinito",
     "carpeta_descarga": "Cartella di download",
     "elegir": "Scegli…",
     "elegir_titulo": "Scegli dove salvare i video",

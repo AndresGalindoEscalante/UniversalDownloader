@@ -23,6 +23,7 @@ TEXTOS = {
     "listo": "Terminé : {titulo}",
     "fallo_titulo": "Échec du téléchargement",
     # Options window
+    "formato_defecto": "Format par défaut",
     "carpeta_descarga": "Dossier de téléchargement",
     "elegir": "Choisir…",
     "elegir_titulo": "Choisissez où enregistrer les vidéos",

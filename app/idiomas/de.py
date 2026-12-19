@@ -24,6 +24,7 @@ TEXTOS = {
     "listo": "Fertig: {titulo}",
     "fallo_titulo": "Download fehlgeschlagen",
     # Options window
+    "formato_defecto": "Standardformat",
     "carpeta_descarga": "Download-Ordner",
     "elegir": "Auswählen…",
     "elegir_titulo": "Wähle, wo die Videos gespeichert werden",
