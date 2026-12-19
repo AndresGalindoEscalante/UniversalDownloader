@@ -1,12 +1,12 @@
 @echo off
 rem Builds dist\UniversalDownloader.exe with Python, yt-dlp, ffmpeg and deno inside.
-rem Usage: compilar.bat [sin-pausa]   (sin-pausa: do not wait for a key at the end)
+rem Usage: build.bat [no-pause]   (no-pause: do not wait for a key at the end)
 setlocal
 cd /d "%~dp0"
 
 python -m pip install -q -U -r requirements-dev.txt || goto error
 
-rem bin\ffmpeg.exe is a minimal build (about 6 MB) made with ffmpeg-minimo\compilar_ffmpeg.sh.
+rem bin\ffmpeg.exe is a minimal build (about 6 MB) made with ffmpeg-minimal\build_ffmpeg.sh.
 rem If it is missing, the ffmpeg in the PATH is used instead (much larger).
 set "FFMPEG="
 if exist "bin\ffmpeg.exe" set "FFMPEG=%~dp0bin\ffmpeg.exe"
@@ -22,21 +22,21 @@ if not defined DENO goto error
 
 python -m PyInstaller --noconfirm --clean --onefile --windowed --log-level WARN ^
   --name UniversalDownloader ^
-  --icon res\descargador.ico ^
+  --icon res\icon.ico ^
   --copy-metadata yt-dlp ^
-  --add-data "res\descargador.ico;res" ^
-  --add-data "licencias;licencias" ^
+  --add-data "res\icon.ico;res" ^
+  --add-data "licenses;licenses" ^
   --add-binary "%FFMPEG%;bin" ^
   --add-binary "%DENO%;bin" ^
-  descargador.py || goto error
+  main.py || goto error
 
 echo.
 echo Listo: %~dp0dist\UniversalDownloader.exe
-if not "%~1"=="sin-pausa" pause
+if not "%~1"=="no-pause" pause
 exit /b 0
 
 :error
 echo.
 echo No se pudo compilar. Si el descargador esta abierto, cierralo y prueba otra vez.
-if not "%~1"=="sin-pausa" pause
+if not "%~1"=="no-pause" pause
 exit /b 1

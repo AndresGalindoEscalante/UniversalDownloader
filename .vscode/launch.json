@@ -5,7 +5,7 @@
             "name": "UniversalDownloader",
             "type": "debugpy",
             "request": "launch",
-            "program": "${workspaceFolder}/descargador.py",
+            "program": "${workspaceFolder}/main.py",
             "cwd": "${workspaceFolder}",
             "console": "integratedTerminal"
         }

@@ -1,4 +1,4 @@
-<img src="res/descargador.ico" width="96" alt="Icono de UniversalDownloader">
+<img src="res/icon.ico" width="96" alt="Icono de UniversalDownloader">
 
 # UniversalDownloader
 
@@ -20,9 +20,8 @@ abrirlo, pulsa **Más información → Ejecutar de todas formas**.
 ## Cómo se usa
 
 1. Copia el enlace del video y pulsa **Pegar**.
-2. Elige dónde guardarlo. Por defecto, en Descargas.
-3. Elige el formato.
-4. Pulsa **Descargar**.
+2. Elige el formato.
+3. Pulsa **Descargar**. Se guarda en Descargas, o en la carpeta que elijas en **Opciones**.
 
 | Formato | Para qué sirve |
 |---|---|
@@ -30,6 +29,12 @@ abrirlo, pulsa **Más información → Ejecutar de todas formas**.
 | Video máxima calidad | La mejor resolución disponible, hasta 4K. Puede no verse en algunos dispositivos o aplicaciones |
 | Video 720p | Ocupa menos |
 | Solo audio | Guarda un MP3 |
+
+El programa recuerda el formato que usaste la última vez. En **Opciones** puedes elegir la carpeta
+y el formato por defecto, y si quieres que yt-dlp se actualice solo y que te avise de versiones nuevas.
+
+El programa está en español, inglés, portugués, francés, alemán e italiano. Por defecto usa el idioma
+de Windows (o español, si no es uno de esos), y puedes cambiarlo en **Opciones → Idioma**.
 
 Algunos sitios, como Reddit, piden iniciar sesión. Entra una vez en el sitio con Firefox y vuelve a
 pulsar **Descargar**: el programa usará esa sesión.
@@ -44,7 +49,7 @@ Descarga solo videos que tengas derecho a guardar.
 ## Licencias
 
 El .exe incluye ffmpeg (LGPL, en una versión reducida a lo que usa el programa) y otros programas libres. Los detalles están en la carpeta
-[licencias](licencias/README.md).
+[licencias](licenses/README.md).
 
 ## Sobre el desarrollo
 
