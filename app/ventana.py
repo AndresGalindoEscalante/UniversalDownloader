@@ -12,7 +12,7 @@ from .actualizaciones import PAGINA, buscar_version_nueva
 from .errores import ErrorDescarga
 from .estilo import Estilo, activar_alta_resolucion, calcular_escala, escala_monitor, poner_icono
 from .formatos import FORMATOS, por_nombre
-from .opciones import Opciones, elegir_carpeta
+from .opciones import Opciones
 
 
 class Ventana(tk.Tk):
@@ -26,7 +26,7 @@ class Ventana(tk.Tk):
 
         self.url = tk.StringVar()
         self.carpeta = tk.StringVar(value=ajustes.carpeta)
-        self.formato = tk.StringVar(value=ajustes.formato)
+        self.formato = tk.StringVar(value=ajustes.formato)  # the folder is chosen in Opciones
         self.estado = tk.StringVar(value="Pega un enlace y pulsa Descargar.")
         self.ocupado = False
 
@@ -72,13 +72,6 @@ class Ventana(tk.Tk):
         entrada = ttk.Entry(self.tarjeta, textvariable=self.url, font=self.estilo.normal)
         self.fila(entrada, ttk.Button(self.tarjeta, text="Pegar", command=self.pegar), abajo=16)
         entrada.focus()
-
-        self.campo("Guardar en")
-        self.fila(
-            ttk.Entry(self.tarjeta, textvariable=self.carpeta, font=self.estilo.normal),
-            ttk.Button(self.tarjeta, text="Elegir…", command=self.elegir_carpeta),
-            abajo=16,
-        )
 
         self.campo("Formato")
         nombres = [f.nombre for f in FORMATOS]
@@ -174,12 +167,6 @@ class Ventana(tk.Tk):
         except tk.TclError:
             pass
 
-    def elegir_carpeta(self):
-        carpeta = elegir_carpeta(self, self.carpeta.get())
-        if carpeta:
-            self.carpeta.set(carpeta)
-            self.guardar_ajustes()
-
     def abrir_opciones(self):
         self.guardar_ajustes()  # so that the window shows what is on screen now
         Opciones(self, self.ajustes, self.al_guardar_opciones)
@@ -190,7 +177,6 @@ class Ventana(tk.Tk):
         ajustes.guardar()
 
     def guardar_ajustes(self):
-        self.ajustes.carpeta = self.carpeta.get().strip() or self.ajustes.carpeta
         self.ajustes.formato = self.formato.get()
         self.ajustes.guardar()
 

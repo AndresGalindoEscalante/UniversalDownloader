@@ -20,9 +20,8 @@ abrirlo, pulsa **Más información → Ejecutar de todas formas**.
 ## Cómo se usa
 
 1. Copia el enlace del video y pulsa **Pegar**.
-2. Elige dónde guardarlo. Por defecto, en Descargas.
-3. Elige el formato.
-4. Pulsa **Descargar**.
+2. Elige el formato.
+3. Pulsa **Descargar**. Se guarda en Descargas, o en la carpeta que elijas en **Opciones**.
 
 | Formato | Para qué sirve |
 |---|---|
@@ -31,8 +30,8 @@ abrirlo, pulsa **Más información → Ejecutar de todas formas**.
 | Video 720p | Ocupa menos |
 | Solo audio | Guarda un MP3 |
 
-El programa recuerda la carpeta y el formato que usaste la última vez. En **Opciones** puedes
-cambiarlos y elegir si quieres que yt-dlp se actualice solo y que te avise de versiones nuevas.
+El programa recuerda el formato que usaste la última vez. En **Opciones** puedes elegir la carpeta
+y el formato por defecto, y si quieres que yt-dlp se actualice solo y que te avise de versiones nuevas.
 
 Algunos sitios, como Reddit, piden iniciar sesión. Entra una vez en el sitio con Firefox y vuelve a
 pulsar **Descargar**: el programa usará esa sesión.
