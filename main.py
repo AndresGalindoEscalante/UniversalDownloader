@@ -4,7 +4,7 @@ Works with YouTube, TikTok, Instagram, X/Twitter, Facebook, Vimeo, Reddit
 and more than 1000 sites. It cannot download DRM-protected content
 (Netflix, Disney+, Prime Video, Spotify, etc.).
 
-Usage:  python descargador.py
+Usage:  python main.py
 """
 
 import os
