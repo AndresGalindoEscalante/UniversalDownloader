@@ -56,5 +56,16 @@ TEXTS = {
     "Das ist nur beim ersten Mal nötig.",
     "drm": "Dieses Video ist mit DRM geschützt und kann nicht heruntergeladen werden.",
     "unsupported": "Diese Seite wird nicht unterstützt oder enthält kein Video.",
+    "connection_closed": "Die Seite hat die Verbindung getrennt, bevor sie geantwortet hat.\n\n"
+    "Versuche es in ein paar Minuten erneut. Wenn es weiter passiert, blockiert die Seite möglicherweise "
+    "Download-Programme oder dein Netzwerk blockiert die Seite.",
+    "site_not_found": "Die Seite wurde nicht gefunden. "
+    "Prüfe deine Internetverbindung und ob der Link richtig ist.",
+    "timed_out": "Die Seite braucht zu lange zum Antworten. Versuche es in ein paar Minuten erneut.",
+    "not_found": "Diese Seite oder dieses Video gibt es nicht mehr. Prüfe den Link.",
+    "forbidden": "Die Seite hat den Download abgelehnt (Fehler 403).",
+    "too_many_requests": "Du hast zu viele Anfragen an diese Seite gesendet. Warte etwas und versuche es erneut.",
+    "geo_blocked": "Dieses Video ist in deinem Land nicht verfügbar.",
+    "disk_full": "Der Datenträger ist voll. Gib Speicherplatz frei oder wähle unter Optionen einen anderen Ordner.",
     "youtube_limited": "YouTube hat die Downloads vorübergehend begrenzt. Warte etwas und versuche es erneut.",
 }

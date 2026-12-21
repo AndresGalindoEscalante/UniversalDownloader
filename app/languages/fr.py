@@ -55,5 +55,16 @@ TEXTS = {
     "Ce n'est nécessaire que la première fois.",
     "drm": "Cette vidéo est protégée par DRM et ne peut pas être téléchargée.",
     "unsupported": "Cette page n'est pas prise en charge ou ne contient pas de vidéo.",
+    "connection_closed": "Le site a coupé la connexion avant de répondre.\n\n"
+    "Réessayez dans quelques minutes. Si cela continue, le site bloque peut-être les programmes de "
+    "téléchargement, ou votre réseau bloque le site.",
+    "site_not_found": "Le site est introuvable. "
+    "Vérifiez votre connexion à Internet et que le lien est correct.",
+    "timed_out": "Le site met trop de temps à répondre. Réessayez dans quelques minutes.",
+    "not_found": "Cette page ou cette vidéo n'existe plus. Vérifiez le lien.",
+    "forbidden": "Le site a refusé le téléchargement (erreur 403).",
+    "too_many_requests": "Vous avez envoyé trop de requêtes à ce site. Patientez un peu et réessayez.",
+    "geo_blocked": "Cette vidéo n'est pas disponible dans votre pays.",
+    "disk_full": "Le disque est plein. Libérez de l'espace ou choisissez un autre dossier dans Options.",
     "youtube_limited": "YouTube limite les téléchargements pour le moment. Patientez un peu et réessayez.",
 }

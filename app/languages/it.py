@@ -54,5 +54,16 @@ TEXTS = {
     "Apri Firefox, accedi al sito e premi di nuovo Scarica. Serve solo la prima volta.",
     "drm": "Questo video è protetto da DRM e non può essere scaricato.",
     "unsupported": "Questa pagina non è supportata o non contiene un video.",
+    "connection_closed": "Il sito ha chiuso la connessione prima di rispondere.\n\n"
+    "Riprova tra qualche minuto. Se continua, è possibile che il sito blocchi i programmi di download "
+    "o che la tua rete blocchi il sito.",
+    "site_not_found": "Impossibile trovare il sito. "
+    "Controlla la connessione a Internet e che il link sia corretto.",
+    "timed_out": "Il sito impiega troppo tempo a rispondere. Riprova tra qualche minuto.",
+    "not_found": "Questa pagina o questo video non esiste più. Controlla il link.",
+    "forbidden": "Il sito ha rifiutato il download (errore 403).",
+    "too_many_requests": "Hai inviato troppe richieste a questo sito. Attendi un po' e riprova.",
+    "geo_blocked": "Questo video non è disponibile nel tuo Paese.",
+    "disk_full": "Il disco è pieno. Libera spazio o scegli un'altra cartella in Opzioni.",
     "youtube_limited": "YouTube ha limitato i download per ora. Attendi un po' e riprova.",
 }

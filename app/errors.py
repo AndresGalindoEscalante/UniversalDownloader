@@ -33,4 +33,20 @@ def explain_error(message):
         return t("unsupported")
     if "not a bot" in message:
         return t("youtube_limited")
+    if "ConnectionResetError" in message or "Connection aborted" in message:
+        return t("connection_closed")
+    if "getaddrinfo failed" in message:
+        return t("site_not_found")
+    if "timed out" in message:
+        return t("timed_out")
+    if "HTTP Error 404" in message or "HTTP Error 410" in message:
+        return t("not_found")
+    if "HTTP Error 403" in message:
+        return t("forbidden")
+    if "HTTP Error 429" in message:
+        return t("too_many_requests")
+    if "geo restriction" in message:
+        return t("geo_blocked")
+    if "No space left" in message:
+        return t("disk_full")
     return message.replace("ERROR: ", "")
